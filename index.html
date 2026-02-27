@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Fiche de contrôle - Taxi Romontois SA</title>
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0A4C86">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Transport Ctrl">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="icons/icon-96x96.png">
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="app-header">
+        <img src="LogoTAXI_Romontois_fond%20transparent.png" alt="Taxi Romontois" class="logo">
+        <div class="header-text">
+            <span class="company-name">TAXI ROMONTOIS SA</span>
+            <span class="company-phone">026 / 655.11.10</span>
+        </div>
+        <button class="header-btn" id="btnSettings" aria-label="Paramètres">&#9881;</button>
+        <button class="header-btn" id="btnChildren" aria-label="Enfants">&#9867;</button>
+    </header>
+
+    <!-- INFO COMPACTE -->
+    <div class="info-bar">
+        <div class="info-line">
+            <span>École : <strong id="displaySchool">—</strong></span>
+            <span>Année : <strong id="displayYear">—</strong></span>
+        </div>
+        <div class="info-line">
+            <span>Course n° <strong id="displayCourse">—</strong> — <strong id="displayCourseName">—</strong></span>
+        </div>
+        <div class="info-line">
+            <span>Chauffeur : <strong id="displayDriver">—</strong></span>
+            <span>Véh. <strong id="displayVehicle">—</strong> / <strong id="displayPlate">—</strong></span>
+        </div>
+    </div>
+
+    <!-- LÉGENDE -->
+    <div class="legend">
+        <span class="leg"><b class="lb lx">X</b> présent</span>
+        <span class="leg"><b class="lb la">A</b> abs.&lt;30m</span>
+        <span class="leg"><b class="lb lm">M</b> abs.&gt;30m</span>
+        <span class="leg"><b class="lb lo">O</b> hors prog.</span>
+    </div>
+
+    <!-- NAVIGATION SEMAINE -->
+    <div class="week-nav">
+        <button class="nav-btn" id="prevWeek">&#8249;</button>
+        <div class="week-label" id="weekLabel">Semaine du ...</div>
+        <button class="nav-btn" id="nextWeek">&#8250;</button>
+    </div>
+
+    <!-- GRILLE SEMAINE -->
+    <div class="grid-wrapper" id="gridWrapper">
+        <div class="grid-scroll" id="gridScroll">
+            <table class="week-grid" id="weekGrid"></table>
+        </div>
+        <div class="empty-state" id="emptyState">
+            <div class="empty-icon">&#9867;</div>
+            <p>Aucun enfant ajouté</p>
+            <button class="btn-primary" id="btnAddFirst">+ Ajouter un enfant</button>
+        </div>
+    </div>
+
+    <!-- BARRE D'ACTIONS -->
+    <div class="actions-bar">
+        <button class="act-btn" id="btnExportPDF">
+            <span class="act-icon">&#128196;</span> PDF
+        </button>
+        <button class="act-btn" id="btnExportXLSX">
+            <span class="act-icon">&#128202;</span> XLSX
+        </button>
+        <button class="act-btn act-both" id="btnExportBoth">
+            <span class="act-icon">&#128229;</span> Tout
+        </button>
+    </div>
+
+    <!-- MODAL PARAMÈTRES -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <div class="modal-head">
+                <h2>Paramètres</h2>
+                <button class="modal-x" id="closeSettings">&#10005;</button>
+            </div>
+            <div class="modal-body">
+                <label>Nom de l'école
+                    <input type="text" id="inputSchool" placeholder="Ex: École primaire de Romont">
+                </label>
+                <label>Année scolaire
+                    <input type="text" id="inputYear" placeholder="2025-2026">
+                </label>
+                <label>Course n°
+                    <input type="text" id="inputCourse" placeholder="Ex: 12">
+                </label>
+                <label>Nom de la course
+                    <input type="text" id="inputCourseName" placeholder="Ex: Romont - Billens">
+                </label>
+                <label>Nom et prénom du chauffeur
+                    <input type="text" id="inputDriver" placeholder="Nom Prénom">
+                </label>
+                <label>Véhicule
+                    <input type="text" id="inputVehicle" placeholder="Ex: Mercedes Sprinter">
+                </label>
+                <label>Plaque minéralogique
+                    <input type="text" id="inputPlate" placeholder="Ex: FR 12345">
+                </label>
+                <button class="btn-primary" id="saveSettings">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ENFANTS -->
+    <div class="modal-overlay" id="childrenModal">
+        <div class="modal">
+            <div class="modal-head">
+                <h2>Enfants</h2>
+                <button class="modal-x" id="closeChildren">&#10005;</button>
+            </div>
+            <div class="modal-body">
+                <div id="childrenList"></div>
+                <div class="form-sep">Ajouter un enfant</div>
+                <label>Nom et prénom
+                    <input type="text" id="inputChildName" placeholder="Nom Prénom">
+                </label>
+                <label>Accompagnant (optionnel)
+                    <input type="text" id="inputCompanion" placeholder="Nom de l'accompagnant">
+                </label>
+                <button class="btn-primary" id="addChild">+ Ajouter</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION VENDREDI 17H -->
+    <div class="toast hidden" id="fridayToast">
+        <p>Vendredi 17h — Exporter le rapport ?</p>
+        <div class="toast-btns">
+            <button class="btn-primary" id="toastExport">Exporter PDF + XLSX</button>
+            <button class="btn-ghost" id="toastDismiss">Plus tard</button>
+        </div>
+    </div>
+
+    <!-- BANNER INSTALL PWA -->
+    <div class="toast hidden" id="installBanner">
+        <p>Installer l'application sur votre téléphone ?</p>
+        <div class="toast-btns">
+            <button class="btn-primary" id="installBtn">Installer</button>
+            <button class="btn-ghost" id="installDismiss">Non merci</button>
+        </div>
+    </div>
+
+    <!-- SCRIPTS CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

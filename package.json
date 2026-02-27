@@ -1,0 +1,11 @@
+{
+    "name": "taxi-romontois-reports",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Génération automatique des rapports PDF et XLSX",
+    "dependencies": {
+        "jspdf": "^2.5.1",
+        "jspdf-autotable": "^3.8.2",
+        "xlsx": "^0.18.5"
+    }
+}
